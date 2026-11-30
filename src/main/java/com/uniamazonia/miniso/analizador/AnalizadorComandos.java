@@ -115,7 +115,7 @@ public class AnalizadorComandos {
         }
 
         if (estado != EstadoTokenizador.NORMAL) {
-            throw new ExcepcionSintaxis("Error de sintaxis: comillas sin cerrar.");
+            throw new ExcepcionSintaxis("Comillas sin cerrar.");
         }
 
         if (enPalabra) {
@@ -160,7 +160,7 @@ public class AnalizadorComandos {
 
             if (esFin || esTuberia) {
                 if (i == inicioSegmento) {
-                    throw new ExcepcionSintaxis("Error de sintaxis: tuberia vacia o operador '|' mal ubicado.");
+                    throw new ExcepcionSintaxis("Tuberia vacia o operador '|' mal ubicado.");
                 }
                 List<Token> segmento = tokens.subList(inicioSegmento, i);
                 nodos.add(construirNodo(segmento));

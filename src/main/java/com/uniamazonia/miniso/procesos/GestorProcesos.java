@@ -5,6 +5,10 @@ import com.uniamazonia.miniso.analizador.TuberiaComandos;
 import com.uniamazonia.miniso.nucleo.ContextoShell;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.Charset;
+import java.nio.charset.IllegalCharsetNameException;
+import java.nio.charset.StandardCharsets;
+import java.nio.charset.UnsupportedCharsetException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -173,12 +177,16 @@ public class GestorProcesos {
     private List<Thread> conectarFlujos(List<NodoComando> nodos, List<Process> procesos) {
         List<Thread> hilos = new ArrayList<>();
         int total = procesos.size();
+        Charset charsetConsola = resolverCharsetConsola();
 
         for (int i = 0; i < total; i++) {
             Process actual = procesos.get(i);
             NodoComando nodoActual = nodos.get(i);
 
-            hilos.add(lanzarConsumidor(new ConsumidorFlujo(actual.getErrorStream(), System.err), "err-" + actual.pid()));
+            hilos.add(lanzarConsumidor(
+                    new ConsumidorFlujo(actual.getErrorStream(), System.err, charsetConsola),
+                    "err-" + actual.pid()
+            ));
 
             boolean tieneSiguiente = i + 1 < total;
             boolean actualRedirigeSalida = nodoActual.obtenerArchivoSalida() != null;
@@ -195,7 +203,7 @@ public class GestorProcesos {
                 } else {
                     if (!actualRedirigeSalida) {
                         hilos.add(lanzarConsumidor(
-                                new ConsumidorFlujo(actual.getInputStream(), System.out),
+                                new ConsumidorFlujo(actual.getInputStream(), System.out, charsetConsola),
                                 "out-" + actual.pid()
                         ));
                     }
@@ -205,13 +213,21 @@ public class GestorProcesos {
                 }
             } else if (!actualRedirigeSalida) {
                 hilos.add(lanzarConsumidor(
-                        new ConsumidorFlujo(actual.getInputStream(), System.out),
+                        new ConsumidorFlujo(actual.getInputStream(), System.out, charsetConsola),
                         "out-" + actual.pid()
                 ));
             }
         }
 
         return hilos;
+    }
+
+    private Charset resolverCharsetConsola() {
+        try {
+            return Charset.forName("CP850");
+        } catch (IllegalCharsetNameException | UnsupportedCharsetException e) {
+            return StandardCharsets.UTF_8;
+        }
     }
 
     private Thread lanzarConsumidor(ConsumidorFlujo consumidor, String nombre) {

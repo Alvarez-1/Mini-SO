@@ -39,7 +39,7 @@ public final class ValidadorSeguridad {
         }
 
         if (enComillasDobles || enComillasSimples) {
-            throw new ExcepcionSintaxis("Error de sintaxis: comillas sin cerrar.");
+            throw new ExcepcionSintaxis("Comillas sin cerrar.");
         }
     }
 
