@@ -1,18 +1,23 @@
 package com.uniamazonia.miniso;
 
-import com.uniamazonia.miniso.internos.ComandoNavegacion;
 import com.uniamazonia.miniso.internos.RegistroComandos;
 import com.uniamazonia.miniso.nucleo.ContextoShell;
 import com.uniamazonia.miniso.nucleo.MotorShell;
+import com.uniamazonia.miniso.procesos.GestorProcesos;
 
 public class Principal {
 
     public static void main(String[] args) {
         ContextoShell contexto = new ContextoShell();
-        RegistroComandos registro = new RegistroComandos();
-        ComandoNavegacion.registrarTodos(registro);
+        Runtime.getRuntime().addShutdownHook(
+                new Thread(contexto::detenerTodosLosProcesos, "cierre-miniso")
+        );
 
-        MotorShell motor = new MotorShell(contexto, registro);
+        RegistroComandos registro = new RegistroComandos();
+        registro.registrarComandosPorDefecto();
+
+        GestorProcesos gestorProcesos = new GestorProcesos();
+        MotorShell motor = new MotorShell(contexto, registro, gestorProcesos);
         motor.iniciar();
     }
 }

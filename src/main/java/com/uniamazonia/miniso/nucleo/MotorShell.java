@@ -6,6 +6,7 @@ import com.uniamazonia.miniso.analizador.NodoComando;
 import com.uniamazonia.miniso.analizador.TuberiaComandos;
 import com.uniamazonia.miniso.internos.ComandoInterno;
 import com.uniamazonia.miniso.internos.RegistroComandos;
+import com.uniamazonia.miniso.procesos.GestorProcesos;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
@@ -15,11 +16,13 @@ public class MotorShell {
     private final ContextoShell contexto;
     private final RegistroComandos registro;
     private final AnalizadorComandos analizador;
+    private final GestorProcesos gestorProcesos;
 
-    public MotorShell(ContextoShell contexto, RegistroComandos registro) {
+    public MotorShell(ContextoShell contexto, RegistroComandos registro, GestorProcesos gestorProcesos) {
         this.contexto = contexto;
         this.registro = registro;
         this.analizador = new AnalizadorComandos();
+        this.gestorProcesos = gestorProcesos;
     }
 
     public void iniciar() {
@@ -61,48 +64,23 @@ public class MotorShell {
         }
 
         if (tuberia.esComandoSimple()) {
-            ejecutarComandoSimple(nodos.get(0));
-            return;
+            NodoComando nodo = nodos.get(0);
+            ComandoInterno comando = registro.buscar(nodo.obtenerComando());
+            if (comando != null) {
+                ejecutarComandoInterno(comando, nodo);
+                return;
+            }
         }
 
-        mostrarDesgloseTuberia(tuberia);
+        gestorProcesos.ejecutar(tuberia, linea, contexto);
     }
 
-    private void ejecutarComandoSimple(NodoComando nodo) {
-        String nombreComando = nodo.obtenerComando();
+    private void ejecutarComandoInterno(ComandoInterno comando, NodoComando nodo) {
         String[] argumentos = nodo.obtenerArgumentos().toArray(new String[0]);
-
-        ComandoInterno comando = registro.buscar(nombreComando);
-        if (comando == null) {
-            System.out.println("Comando no reconocido: " + nombreComando);
-            return;
-        }
-
         try {
             comando.ejecutar(argumentos, contexto);
         } catch (Exception e) {
-            System.out.println("Error al ejecutar el comando '" + nombreComando + "': " + e.getMessage());
+            System.out.println("Error al ejecutar el comando '" + comando.obtenerNombre() + "': " + e.getMessage());
         }
-    }
-
-    private void mostrarDesgloseTuberia(TuberiaComandos tuberia) {
-        List<NodoComando> nodos = tuberia.obtenerNodos();
-        System.out.println("Desglose de instruccion analizada:");
-        System.out.println("  Total de nodos: " + nodos.size());
-        System.out.println("  Segundo plano: " + (tuberia.esSegundoPlano() ? "Si" : "No"));
-
-        for (int i = 0; i < nodos.size(); i++) {
-            NodoComando nodo = nodos.get(i);
-            System.out.println("  Nodo " + (i + 1) + ":");
-            System.out.println("    Comando: " + nodo.obtenerComando());
-            System.out.println("    Argumentos: " + nodo.obtenerArgumentos());
-            System.out.println("    Entrada (<): " + valorOCadenaVacia(nodo.obtenerArchivoEntrada()));
-            System.out.println("    Salida (" + (nodo.esAnexarSalida() ? ">>" : ">") + "): "
-                    + valorOCadenaVacia(nodo.obtenerArchivoSalida()));
-        }
-    }
-
-    private String valorOCadenaVacia(String valor) {
-        return valor == null ? "Ninguno" : valor;
     }
 }

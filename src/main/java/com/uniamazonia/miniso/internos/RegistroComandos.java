@@ -32,4 +32,10 @@ public class RegistroComandos {
     public Collection<ComandoInterno> obtenerTodos() {
         return Collections.unmodifiableCollection(comandos.values());
     }
+
+    public void registrarComandosPorDefecto() {
+        ComandoNavegacion.registrarTodos(this);
+        registrar(new ComandoTrabajos());
+        registrar(new ComandoMatar());
+    }
 }
