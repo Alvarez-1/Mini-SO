@@ -1,24 +1,25 @@
 package com.uniamazonia.miniso.nucleo;
 
+import com.uniamazonia.miniso.analizador.AnalizadorComandos;
+import com.uniamazonia.miniso.analizador.ExcepcionSintaxis;
+import com.uniamazonia.miniso.analizador.NodoComando;
+import com.uniamazonia.miniso.analizador.TuberiaComandos;
 import com.uniamazonia.miniso.internos.ComandoInterno;
 import com.uniamazonia.miniso.internos.RegistroComandos;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class MotorShell {
 
-    private static final Pattern PATRON_TOKENS = Pattern.compile("\"([^\"]*)\"|'([^']*)'|(\\S+)");
-
     private final ContextoShell contexto;
     private final RegistroComandos registro;
+    private final AnalizadorComandos analizador;
 
     public MotorShell(ContextoShell contexto, RegistroComandos registro) {
         this.contexto = contexto;
         this.registro = registro;
+        this.analizador = new AnalizadorComandos();
     }
 
     public void iniciar() {
@@ -46,13 +47,30 @@ public class MotorShell {
             return;
         }
 
-        List<String> tokens = dividirTokens(linea);
-        if (tokens.isEmpty()) {
+        TuberiaComandos tuberia;
+        try {
+            tuberia = analizador.analizar(linea);
+        } catch (ExcepcionSintaxis e) {
+            System.out.println("Error de sintaxis: " + e.getMessage());
             return;
         }
 
-        String nombreComando = tokens.get(0);
-        String[] argumentos = tokens.subList(1, tokens.size()).toArray(new String[0]);
+        List<NodoComando> nodos = tuberia.obtenerNodos();
+        if (nodos.isEmpty()) {
+            return;
+        }
+
+        if (tuberia.esComandoSimple()) {
+            ejecutarComandoSimple(nodos.get(0));
+            return;
+        }
+
+        mostrarDesgloseTuberia(tuberia);
+    }
+
+    private void ejecutarComandoSimple(NodoComando nodo) {
+        String nombreComando = nodo.obtenerComando();
+        String[] argumentos = nodo.obtenerArgumentos().toArray(new String[0]);
 
         ComandoInterno comando = registro.buscar(nombreComando);
         if (comando == null) {
@@ -67,18 +85,24 @@ public class MotorShell {
         }
     }
 
-    private List<String> dividirTokens(String linea) {
-        List<String> tokens = new ArrayList<>();
-        Matcher buscador = PATRON_TOKENS.matcher(linea.trim());
-        while (buscador.find()) {
-            if (buscador.group(1) != null) {
-                tokens.add(buscador.group(1));
-            } else if (buscador.group(2) != null) {
-                tokens.add(buscador.group(2));
-            } else {
-                tokens.add(buscador.group(3));
-            }
+    private void mostrarDesgloseTuberia(TuberiaComandos tuberia) {
+        List<NodoComando> nodos = tuberia.obtenerNodos();
+        System.out.println("Desglose de instruccion analizada:");
+        System.out.println("  Total de nodos: " + nodos.size());
+        System.out.println("  Segundo plano: " + (tuberia.esSegundoPlano() ? "Si" : "No"));
+
+        for (int i = 0; i < nodos.size(); i++) {
+            NodoComando nodo = nodos.get(i);
+            System.out.println("  Nodo " + (i + 1) + ":");
+            System.out.println("    Comando: " + nodo.obtenerComando());
+            System.out.println("    Argumentos: " + nodo.obtenerArgumentos());
+            System.out.println("    Entrada (<): " + valorOCadenaVacia(nodo.obtenerArchivoEntrada()));
+            System.out.println("    Salida (" + (nodo.esAnexarSalida() ? ">>" : ">") + "): "
+                    + valorOCadenaVacia(nodo.obtenerArchivoSalida()));
         }
-        return tokens;
+    }
+
+    private String valorOCadenaVacia(String valor) {
+        return valor == null ? "Ninguno" : valor;
     }
 }
