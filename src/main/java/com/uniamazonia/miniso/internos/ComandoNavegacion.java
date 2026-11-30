@@ -140,7 +140,7 @@ public class ComandoNavegacion implements ComandoInterno {
     private void ejecutarHelp() {
         System.out.println("Comandos disponibles:");
         for (ComandoInterno comando : registro.obtenerTodos()) {
-            System.out.printf("  %-10s %s%n", comando.obtenerNombre(), comando.obtenerDescripcion());
+            System.out.printf("  %-15s %s%n", comando.obtenerNombre(), comando.obtenerDescripcion());
         }
     }
 

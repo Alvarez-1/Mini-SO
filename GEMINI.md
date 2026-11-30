@@ -9,4 +9,4 @@
 3. **Entorno:** Windows 11, Java (Maven), librería OSHI (`com.github.oshi:oshi-core`).
 4. **Control de Avance:**
     - Ejecutar únicamente la fase solicitada por el usuario. No adelantar clases de fases futuras.
-    - Estado actual: FASE 3 (Gestion de Procesos, Tuberias Reales, Segundo Plano y kill).
+    - Estado actual: FASE 4 (Concurrencia sincronizada con buscar_texto y diagnostico de memoria con mem_status).

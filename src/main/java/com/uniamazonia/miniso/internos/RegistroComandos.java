@@ -37,5 +37,7 @@ public class RegistroComandos {
         ComandoNavegacion.registrarTodos(this);
         registrar(new ComandoTrabajos());
         registrar(new ComandoMatar());
+        registrar(new ComandoBuscarTexto());
+        registrar(new ComandoEstadoMemoria());
     }
 }
