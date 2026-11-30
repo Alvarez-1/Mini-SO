@@ -1,20 +1,9 @@
 # Mini-SO
 
-Interprete de comandos interactivo (shell) desarrollado en Java para Windows 11 como proyecto academico de Sistemas Operativos en `com.uniamazonia.miniso`. Permite navegar por el sistema de archivos, validar sintaxis y seguridad de instrucciones, ejecutar procesos externos reales con tuberias y redirecciones, gestionar trabajos en segundo plano, buscar texto de forma concurrente y consultar metricas de memoria del sistema operativo en tiempo real.
-
-## Proposito del Proyecto
-
-Mini-SO demuestra la implementacion modular y orientada a objetos de los componentes fundamentales de un interprete de comandos:
-
-- Analisis lexico y sintactico mediante maquina de estados sin division simple de cadenas.
-- Validacion preventiva contra inyeccion y encadenamientos de comandos no autorizados.
-- Gestion de subprocesos del sistema operativo con `ProcessBuilder`, tuberias encadenadas y redireccion de flujos evitando interbloqueos por llenado de buferes.
-- Concurrencia controlada mediante `ExecutorService` y exclusion mutua explicita con `ReentrantLock`.
-- Monitoreo de memoria fisica, virtual y de la JVM mediante la libreria OSHI.
+Interprete de comandos interactivo (shell) desarrollado en Java para Windows 11 como proyecto academico de Sistemas Operativos. Permite navegar por el sistema de archivos, validar sintaxis y seguridad de instrucciones, ejecutar procesos externos reales con tuberias y redirecciones, gestionar trabajos en segundo plano, buscar texto de forma concurrente y consultar metricas de memoria del sistema operativo en tiempo real.
 
 ## Arquitectura por Paquetes
 
-El codigo fuente se ubica en `src/main/java/com/uniamazonia/miniso/` y se organiza en los siguientes paquetes:
 
 | Paquete | Responsabilidad | Clases Principales |
 | :--- | :--- | :--- |
