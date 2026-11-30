@@ -25,9 +25,8 @@ Interprete de comandos interactivo (shell) desarrollado en Java para Windows 11 
 
 ## Compilacion y Ejecucion
 
-### Desde IntelliJ IDEA
-
-1. Abrir el directorio del proyecto (`mini-so`) en IntelliJ IDEA.
+### Desde IDE
+1. Abrir el directorio del proyecto (`mini-so`) en cualquier IDE.
 2. Cargar el proyecto como proyecto Maven para descargar las dependencias declaradas en `pom.xml`.
 3. Ejecutar el metodo `main` de la clase `com.uniamazonia.miniso.Principal`.
 
